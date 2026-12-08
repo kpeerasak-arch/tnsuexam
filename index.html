@@ -17,6 +17,8 @@
       background-repeat: no-repeat;
       background-attachment: fixed;
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="text-slate-800 min-h-screen">
@@ -110,44 +112,82 @@
     </section>
 
     <!-- VIEW: ADMIN DASHBOARD -->
-    <section id="viewAdmin" class="hidden space-y-6">
-      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b pb-4">
-        <h2 class="text-2xl font-bold text-indigo-950">แผงควบคุมผู้ดูแลระบบ (Admin Dashboard)</h2>
+    <section id="viewAdmin" class="hidden space-y-5">
+      <!-- Header -->
+      <div class="bg-white/95 backdrop-blur p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-indigo-950">แผงควบคุมผู้ดูแลระบบ (Admin Dashboard)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">เลือกเมนูด้านล่างเพื่อแสดงข้อมูลทีละส่วน</p>
+        </div>
         <button onclick="refreshAdminDashboard()" id="btnRefreshAdmin" class="inline-flex items-center gap-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold px-4 py-2 rounded-xl text-xs transition border border-indigo-200 shadow-sm">
           <i class="fa-solid fa-arrows-rotate text-indigo-600"></i> รีเฟรชข้อมูล
         </button>
       </div>
 
       <!-- การ์ดแสดงชุดข้อสอบปัจจุบัน -->
-      <div class="bg-gradient-to-r from-indigo-900 to-indigo-800 text-white p-5 rounded-xl shadow-md space-y-3">
-        <div class="flex items-center justify-between border-b border-indigo-700/60 pb-2">
+      <div class="bg-gradient-to-r from-indigo-900 to-indigo-800 text-white p-4 sm:p-5 rounded-xl shadow-md space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-700/60 pb-2">
           <span class="text-xs font-bold text-yellow-300 uppercase tracking-wider flex items-center gap-1.5">
             <i class="fa-solid fa-circle-check text-emerald-400"></i> ชุดข้อสอบที่กำลังเปิดใช้งาน (Active Configuration)
           </span>
-          <span id="adminActiveNumQ" class="text-xs bg-indigo-700 px-2.5 py-1 rounded-full border border-indigo-500 font-medium">กำลังโหลด...</span>
+          <span id="adminActiveNumQ" class="text-xs bg-indigo-700 px-2.5 py-0.5 rounded-full border border-indigo-500 font-medium">กำลังโหลด...</span>
         </div>
-        <div>
-          <h3 id="adminActiveTitle" class="text-lg font-bold text-white">กำลังโหลดชุดข้อสอบ...</h3>
-          <div class="mt-2 text-xs text-indigo-200">
-            <span class="font-semibold text-indigo-100">หัวข้อสอบที่เลือก:</span>
-            <ul id="adminActiveCatList" class="flex flex-wrap gap-1.5 mt-1.5">
-              <li class="bg-indigo-950/60 px-2.5 py-1 rounded-lg border border-indigo-700/50">กำลังโหลดหัวข้อ...</li>
-            </ul>
-          </div>
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <h3 id="adminActiveTitle" class="text-base sm:text-lg font-bold text-white">กำลังโหลดชุดข้อสอบ...</h3>
+          <ul id="adminActiveCatList" class="flex flex-wrap gap-1.5 text-xs">
+            <li class="bg-indigo-950/60 px-2.5 py-1 rounded-lg border border-indigo-700/50">กำลังโหลดหัวข้อ...</li>
+          </ul>
         </div>
       </div>
 
-      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
-        <h3 class="text-lg font-bold text-indigo-900 border-b pb-2">1. จัดชุดข้อสอบสำหรับนักศึกษา</h3>
+      <!-- ADMIN MENU TABS -->
+      <div class="bg-white p-2 rounded-xl shadow-sm border border-slate-200 overflow-x-auto no-scrollbar">
+        <div class="flex space-x-2 min-w-max" role="tablist">
+          <button type="button" onclick="switchAdminTab('tabConfig')" id="btn-tabConfig"
+            class="admin-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition bg-indigo-600 text-white shadow-sm">
+            <i class="fa-solid fa-sliders"></i> 1. เลือกชุดข้อสอบ
+          </button>
+          <button type="button" onclick="switchAdminTab('tabUsers')" id="btn-tabUsers"
+            class="admin-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+            <i class="fa-solid fa-users-gear"></i> 2. จัดการผู้ใช้
+            <span id="badgePendingUsers" class="hidden bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+          <button type="button" onclick="switchAdminTab('tabByExam')" id="btn-tabByExam"
+            class="admin-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+            <i class="fa-solid fa-layer-group"></i> 3. คะแนนตามชุดที่ทำ
+          </button>
+          <button type="button" onclick="switchAdminTab('tabIndividual')" id="btn-tabIndividual"
+            class="admin-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+            <i class="fa-solid fa-user-chart"></i> 4. รายงานผลรายบุคคล
+          </button>
+          <button type="button" onclick="switchAdminTab('tabAllReport')" id="btn-tabAllReport"
+            class="admin-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+            <i class="fa-solid fa-table-list"></i> 5. รายงานทั้งหมด
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: จัดชุดข้อสอบ (เริ่มต้นไม่เลือกตัวเลือกใด) -->
+      <div id="tabConfig" class="admin-tab-panel bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3">
+          <div>
+            <h3 class="text-lg font-bold text-indigo-900">จัดชุดข้อสอบสำหรับนักศึกษา</h3>
+            <p class="text-xs text-slate-500">เริ่มต้นระบบจะยังไม่เลือกหัวข้อใด ให้แอดมินเลือกหัวข้อที่ต้องการออกสอบเอง</p>
+          </div>
+          <span id="selectedCatCountBadge" class="text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full self-start sm:self-auto">
+            เลือกแล้ว 0 หัวข้อ
+          </span>
+        </div>
+
         <form onsubmit="handleSaveConfig(event)" class="space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-semibold mb-1">ชื่อชุดข้อสอบ/วิชา:</label>
-              <input type="text" id="adminExamTitle" required class="w-full border rounded-lg p-2 text-sm" placeholder="แบบทดสอบออนไลน์วิชาพลศึกษา">
+              <input type="text" id="adminExamTitle" required class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="แบบทดสอบออนไลน์วิชาพลศึกษา">
             </div>
             <div>
               <label class="block text-sm font-semibold mb-1">จำนวนข้อสอบที่ต้องการสุ่ม:</label>
-              <select id="adminNumQuestions" class="w-full border rounded-lg p-2 text-sm">
+              <select id="adminNumQuestions" class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
                 <option value="10">10 ข้อ (L1:1, L2:2, L3:5, L4:2)</option>
                 <option value="20">20 ข้อ (L1:2, L2:4, L3:10, L4:4)</option>
                 <option value="30">30 ข้อ (L1:3, L2:6, L3:15, L4:6)</option>
@@ -159,59 +199,45 @@
               </select>
             </div>
           </div>
+
           <div>
-            <label class="block text-sm font-semibold mb-2">เลือกหัวข้อที่จะให้ออกสอบ (เลือกได้หลายหัวข้อ):</label>
-            <div id="adminCategoryCheckboxes" class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-48 overflow-y-auto border p-3 rounded-lg text-sm bg-slate-50"></div>
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+              <label class="block text-sm font-semibold">เลือกหัวข้อที่จะให้ออกสอบ (เลือกได้หลายหัวข้อ):</label>
+              <div class="flex gap-2">
+                <button type="button" onclick="toggleAllCategories(true)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded transition">เลือกทั้งหมด</button>
+                <button type="button" onclick="toggleAllCategories(false)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded transition">ล้างการเลือก</button>
+              </div>
+            </div>
+            <div id="adminCategoryCheckboxes" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto border p-3.5 rounded-lg text-sm bg-slate-50"></div>
           </div>
-          <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-4 py-2 rounded-lg text-sm transition">บันทึกและเปิดใช้งานชุดข้อสอบนี้</button>
+
+          <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-5 py-2.5 rounded-lg text-sm transition shadow-sm inline-flex items-center gap-2">
+            <i class="fa-solid fa-floppy-disk"></i> บันทึกและเปิดใช้งานชุดข้อสอบนี้
+          </button>
         </form>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <span class="text-xs font-bold text-slate-400 uppercase">นักเรียนในระบบ</span>
-          <p id="statTotalStudents" class="text-2xl font-bold text-indigo-900 mt-1">0 คน</p>
+      <!-- TAB 2: จัดการผู้ใช้ -->
+      <div id="tabUsers" class="admin-tab-panel hidden bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-3">
+          <div>
+            <h3 class="text-lg font-bold text-indigo-900">จัดการสิทธิ์และอนุมัติผู้ใช้</h3>
+            <p class="text-xs text-slate-500">อนุมัติหรือปรับสถานะผู้ใช้งานในระบบ</p>
+          </div>
+          <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+            <select id="filterUserStatus" onchange="renderUsersTable()" class="border rounded-lg px-3 py-1.5 text-xs bg-slate-50 outline-none">
+              <option value="ALL">สถานะทั้งหมด</option>
+              <option value="Pending">รออนุมัติ (Pending)</option>
+              <option value="Approved">อนุมัติแล้ว (Approved)</option>
+            </select>
+            <input type="text" id="searchUserInput" onkeyup="renderUsersTable()" placeholder="ค้นหาชื่อ / อีเมล / ID..." class="border rounded-lg px-3 py-1.5 text-xs w-full sm:w-56 outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
         </div>
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <span class="text-xs font-bold text-slate-400 uppercase">จำนวนครั้งที่เข้าสอบ</span>
-          <p id="statTotalExams" class="text-2xl font-bold text-indigo-900 mt-1">0 ครั้ง</p>
-        </div>
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <span class="text-xs font-bold text-slate-400 uppercase">คะแนนเฉลี่ยภาพรวม</span>
-          <p id="statAvgScore" class="text-2xl font-bold text-indigo-900 mt-1">0%</p>
-        </div>
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <span class="text-xs font-bold text-slate-400 uppercase">อัตราการสอบผ่าน</span>
-          <p id="statPassRate" class="text-2xl font-bold text-emerald-600 mt-1">0%</p>
-        </div>
-      </div>
 
-      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
-        <h3 class="text-lg font-bold text-indigo-900 border-b pb-2">2. ผลการสอบและวิเคราะห์รายบุคคล</h3>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left border-collapse">
             <thead>
-              <tr class="bg-slate-100 border-b">
-                <th class="p-3">วันที่/เวลา</th>
-                <th class="p-3">ชื่อ-นามสกุล</th>
-                <th class="p-3">คะแนน</th>
-                <th class="p-3">คิดเป็น %</th>
-                <th class="p-3">ผลสอบ</th>
-                <th class="p-3">สลับจอ</th>
-                <th class="p-3">เครื่องมือ</th>
-              </tr>
-            </thead>
-            <tbody id="adminLogsTable"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
-        <h3 class="text-lg font-bold text-indigo-900 border-b pb-2">3. จัดการสิทธิ์และอนุมัติผู้ใช้</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-100 border-b">
+              <tr class="bg-slate-100 border-b text-slate-700">
                 <th class="p-3">User ID</th>
                 <th class="p-3">ชื่อ-นามสกุล</th>
                 <th class="p-3">อีเมล</th>
@@ -222,6 +248,178 @@
             </thead>
             <tbody id="adminUserTable"></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: แสดงคะแนนสอบตามชุดที่ทำข้อสอบ -->
+      <div id="tabByExam" class="admin-tab-panel hidden bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b pb-3">
+          <div>
+            <h3 class="text-lg font-bold text-indigo-900">คะแนนสอบตามชุดที่ทำข้อสอบ</h3>
+            <p class="text-xs text-slate-500">เลือกชุดข้อสอบจากรายการเพื่อดูคะแนนและสถิติเฉพาะชุดนั้น</p>
+          </div>
+          <div class="w-full md:w-80">
+            <select id="selectExamSetFilter" onchange="renderByExamSet()" class="w-full border border-indigo-200 bg-indigo-50/50 text-indigo-950 font-medium rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="">-- เลือกชุดข้อสอบ --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <span class="text-xs text-slate-500 font-semibold">จำนวนครั้งที่สอบชุดนี้</span>
+            <p id="setStatCount" class="text-xl font-bold text-indigo-900 mt-1">0 ครั้ง</p>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <span class="text-xs text-slate-500 font-semibold">คะแนนเฉลี่ย</span>
+            <p id="setStatAvg" class="text-xl font-bold text-indigo-600 mt-1">0%</p>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <span class="text-xs text-slate-500 font-semibold">สูงสุด / ต่ำสุด</span>
+            <p id="setStatMinMax" class="text-xl font-bold text-slate-800 mt-1">- / -</p>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <span class="text-xs text-slate-500 font-semibold">อัตราการสอบผ่าน</span>
+            <p id="setStatPassRate" class="text-xl font-bold text-emerald-600 mt-1">0%</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 border-b text-slate-700">
+                <th class="p-3">ลำดับ</th>
+                <th class="p-3">วันที่/เวลา</th>
+                <th class="p-3">ชื่อ-นามสกุล</th>
+                <th class="p-3">คะแนน</th>
+                <th class="p-3">คิดเป็น %</th>
+                <th class="p-3">ผลสอบ</th>
+                <th class="p-3 text-center">สลับจอ</th>
+              </tr>
+            </thead>
+            <tbody id="adminByExamTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 4: รายงานผลรายบุคคล -->
+      <div id="tabIndividual" class="admin-tab-panel hidden bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b pb-3">
+          <div>
+            <h3 class="text-lg font-bold text-indigo-900">รายงานผลรายบุคคล</h3>
+            <p class="text-xs text-slate-500">เลือกชื่อนักศึกษาเพื่อดูประวัติการสอบทั้งหมดและวิเคราะห์จุดอ่อนรายหัวข้อ</p>
+          </div>
+          <div class="w-full md:w-80">
+            <select id="selectIndividualStudent" onchange="renderIndividualReport()" class="w-full border border-indigo-200 bg-indigo-50/50 text-indigo-950 font-medium rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="">-- เลือกนักศึกษา --</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="individualEmptyState" class="text-center py-10 text-slate-400 text-sm">
+          <i class="fa-solid fa-user-graduate text-3xl mb-2 text-slate-300"></i>
+          <p>กรุณาเลือกรายชื่อนักศึกษาจากเมนูด้านบนเพื่อแสดงรายงานรายบุคคล</p>
+        </div>
+
+        <div id="individualContent" class="hidden space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-indigo-50/60 p-4 rounded-xl border border-indigo-100">
+            <div>
+              <span class="text-xs text-slate-500">ชื่อ-นามสกุล</span>
+              <p id="indStudentName" class="font-bold text-indigo-950 text-base">-</p>
+              <p id="indStudentEmail" class="text-xs text-slate-500">-</p>
+            </div>
+            <div>
+              <span class="text-xs text-slate-500">จำนวนครั้งที่เข้าสอบ</span>
+              <p id="indExamCount" class="font-bold text-indigo-900 text-xl mt-0.5">0 ครั้ง</p>
+            </div>
+            <div>
+              <span class="text-xs text-slate-500">คะแนนเฉลี่ยสะสม</span>
+              <p id="indAvgScore" class="font-bold text-emerald-600 text-xl mt-0.5">0%</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="border rounded-xl p-4 bg-slate-50/50">
+              <h4 class="text-sm font-bold text-indigo-900 mb-3">กราฟวิเคราะห์ความถูกต้องตามหัวข้อ (%)</h4>
+              <canvas id="indCatChart" class="w-full max-h-64"></canvas>
+            </div>
+
+            <div class="border rounded-xl p-4 overflow-x-auto">
+              <h4 class="text-sm font-bold text-indigo-900 mb-3">ประวัติการทำข้อสอบทั้งหมด</h4>
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 border-b">
+                    <th class="p-2.5">วันที่/เวลา</th>
+                    <th class="p-2.5">ชุดข้อสอบ</th>
+                    <th class="p-2.5">คะแนน</th>
+                    <th class="p-2.5">%</th>
+                    <th class="p-2.5">ผลสอบ</th>
+                  </tr>
+                </thead>
+                <tbody id="indHistoryTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: รายงานทั้งหมด -->
+      <div id="tabAllReport" class="admin-tab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-bold text-slate-400 uppercase">นักเรียนในระบบ</span>
+            <p id="statTotalStudents" class="text-2xl font-bold text-indigo-900 mt-1">0 คน</p>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-bold text-slate-400 uppercase">จำนวนครั้งที่เข้าสอบ</span>
+            <p id="statTotalExams" class="text-2xl font-bold text-indigo-900 mt-1">0 ครั้ง</p>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-bold text-slate-400 uppercase">คะแนนเฉลี่ยภาพรวม</span>
+            <p id="statAvgScore" class="text-2xl font-bold text-indigo-900 mt-1">0%</p>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-bold text-slate-400 uppercase">อัตราการสอบผ่าน</span>
+            <p id="statPassRate" class="text-2xl font-bold text-emerald-600 mt-1">0%</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-3">
+            <div>
+              <h3 class="text-lg font-bold text-indigo-900">รายงานผลการสอบทั้งหมด</h3>
+              <p class="text-xs text-slate-500">แสดงประวัติการส่งข้อสอบทุกรายการในระบบ</p>
+            </div>
+            <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+              <select id="filterAllPassStatus" onchange="renderAllLogsTable()" class="border rounded-lg px-3 py-1.5 text-xs bg-slate-50 outline-none">
+                <option value="ALL">ผลสอบทั้งหมด</option>
+                <option value="PASS">ผ่าน (Pass)</option>
+                <option value="FAIL">ไม่ผ่าน (Fail)</option>
+              </select>
+              <input type="text" id="searchAllLogsInput" onkeyup="renderAllLogsTable()" placeholder="ค้นหาชื่อนักศึกษา..." class="border rounded-lg px-3 py-1.5 text-xs w-full sm:w-48 outline-none focus:ring-2 focus:ring-indigo-500">
+              <button onclick="exportAllLogsCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-file-csv"></i> ส่งออก CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 border-b text-slate-700">
+                  <th class="p-3">วันที่/เวลา</th>
+                  <th class="p-3">ชื่อ-นามสกุล</th>
+                  <th class="p-3">ชุดข้อสอบ</th>
+                  <th class="p-3">คะแนน</th>
+                  <th class="p-3">คิดเป็น %</th>
+                  <th class="p-3">ผลสอบ</th>
+                  <th class="p-3 text-center">สลับจอ</th>
+                  <th class="p-3">เครื่องมือ</th>
+                </tr>
+              </thead>
+              <tbody id="adminLogsTable"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -279,6 +477,15 @@
     let trendChartInstance = null;
     let catChartInstance = null;
     let modalChartInstance = null;
+    let indCatChartInstance = null;
+
+    let adminDataCache = {
+      categories: [],
+      users: [],
+      studentLogs: [],
+      summary: {}
+    };
+    let currentAdminTab = 'tabConfig';
 
     async function apiCall(action, data = {}, maxRetries = 3) {
       for (let attempt = 1; attempt <= maxRetries; attempt++) {
@@ -558,8 +765,7 @@
       });
     }
 
-    // --- ADMIN FLOW ---
-    // เกณฑ์ผ่านของระบบ: 60% (ปรับเป็นค่าเกณฑ์จริงของรายวิชาได้ที่นี่)
+    // --- ADMIN FLOW (ไม่ต้องแก้ Code.gs) ---
     const PASS_PERCENTAGE = 60;
 
     function getPercentage(value) {
@@ -567,10 +773,26 @@
       return Number.isFinite(n) ? n : 0;
     }
 
-    // ใช้คะแนนจริงเป็นตัวตัดสินผลสอบ เพื่อป้องกัน pass_status จาก Backend
-    // ที่อาจเป็น "PASS/Pass/ผ่าน" หรือถูกบันทึกผิด ทำให้ 10/10 และ 57/60 แสดง Fail
     function getPassStatus(log) {
       return getPercentage(log.percentage) >= PASS_PERCENTAGE ? 'PASS' : 'FAIL';
+    }
+
+    function switchAdminTab(tabId) {
+      currentAdminTab = tabId;
+      document.querySelectorAll('.admin-tab-panel').forEach(panel => panel.classList.add('hidden'));
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white', 'font-semibold', 'shadow-sm');
+        btn.classList.add('text-slate-600', 'hover:bg-slate-100', 'font-medium');
+      });
+
+      const targetPanel = document.getElementById(tabId);
+      if (targetPanel) targetPanel.classList.remove('hidden');
+
+      const activeBtn = document.getElementById(`btn-${tabId}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100', 'font-medium');
+        activeBtn.classList.add('bg-indigo-600', 'text-white', 'font-semibold', 'shadow-sm');
+      }
     }
 
     async function refreshAdminDashboard() {
@@ -579,9 +801,7 @@
         btn.disabled = true;
         btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-indigo-600"></i> กำลังอัปเดต...`;
       }
-      
       await loadAdminDashboard();
-      
       if (btn) {
         btn.disabled = false;
         btn.innerHTML = `<i class="fa-solid fa-arrows-rotate text-indigo-600"></i> รีเฟรชข้อมูล`;
@@ -590,17 +810,18 @@
 
     async function loadAdminDashboard() {
       document.getElementById('viewAdmin').classList.remove('hidden');
+      switchAdminTab(currentAdminTab);
       
       const configRes = await apiCall('getActiveConfig');
       if (configRes.success && configRes.config) {
-        const cfg = configRes.config;
-        document.getElementById('adminActiveTitle').innerText = cfg.exam_title || 'แบบทดสอบออนไลน์';
-        document.getElementById('adminActiveNumQ').innerText = `จำนวน ${cfg.num_questions} ข้อ`;
+        activeConfig = configRes.config;
+        document.getElementById('adminActiveTitle').innerText = activeConfig.exam_title || 'แบบทดสอบออนไลน์';
+        document.getElementById('adminActiveNumQ').innerText = `จำนวน ${activeConfig.num_questions} ข้อ`;
         
         const catListElem = document.getElementById('adminActiveCatList');
-        if (cfg.category_names && cfg.category_names.length > 0) {
-          catListElem.innerHTML = cfg.category_names.map(name => `
-            <li class="bg-indigo-950/60 px-2.5 py-1 rounded-lg border border-indigo-700/50 text-indigo-100 font-medium flex items-center gap-1">
+        if (activeConfig.category_names && activeConfig.category_names.length > 0) {
+          catListElem.innerHTML = activeConfig.category_names.map(name => `
+            <li class="bg-indigo-950/60 px-2.5 py-0.5 rounded-lg border border-indigo-700/50 text-indigo-100 font-medium flex items-center gap-1">
               <i class="fa-solid fa-tag text-[10px] text-yellow-400"></i> ${name}
             </li>
           `).join('');
@@ -615,100 +836,60 @@
 
       const res = await apiCall('getAdminData');
       if (res.success) {
-        const catBox = document.getElementById('adminCategoryCheckboxes');
-        catBox.innerHTML = res.categories.map(c => `
-          <label class="flex items-center space-x-2 cursor-pointer">
-            <input type="checkbox" name="adminCats" value="${c.category_id}" checked class="rounded text-indigo-600">
-            <span>${c.category_name}</span>
-          </label>
-        `).join('');
+        adminDataCache = {
+          categories: Array.isArray(res.categories) ? res.categories : [],
+          users: Array.isArray(res.users) ? res.users : [],
+          studentLogs: Array.isArray(res.studentLogs) ? res.studentLogs : [],
+          summary: res.summary || {}
+        };
 
-        document.getElementById('statTotalStudents').innerText = `${res.summary.totalStudents} คน`;
-        document.getElementById('statTotalExams').innerText = `${res.summary.totalExamsTaken} ครั้ง`;
-        document.getElementById('statAvgScore').innerText = `${res.summary.avgScore}%`;
+        // 1. จัดชุดข้อสอบ (เริ่มต้นไม่เลือกหัวข้อใดเลย)
+        renderCategoryCheckboxes();
 
-        // คำนวณอัตราการผ่านจากคะแนนที่แสดงจริงในตาราง
-        // เพื่อให้ Dashboard และผลรายบุคคลใช้เกณฑ์เดียวกัน
-        const logs = Array.isArray(res.studentLogs) ? res.studentLogs : [];
-        const passCount = logs.filter(l => getPassStatus(l) === 'PASS').length;
-        const clientPassRate = logs.length > 0
-          ? ((passCount / logs.length) * 100).toFixed(1)
-          : '0.0';
-        document.getElementById('statPassRate').innerText = `${clientPassRate}%`;
+        // 2. จัดการผู้ใช้
+        const pendingCount = adminDataCache.users.filter(u => String(u.status).trim() !== 'Approved' && String(u.role).trim() !== 'Admin').length;
+        const badgePending = document.getElementById('badgePendingUsers');
+        if (pendingCount > 0) {
+          badgePending.innerText = pendingCount;
+          badgePending.classList.remove('hidden');
+        } else {
+          badgePending.classList.add('hidden');
+        }
+        renderUsersTable();
 
-        // Render ผลการสอบ
-        const logTable = document.getElementById('adminLogsTable');
-        logTable.innerHTML = logs.map((l, index) => {
-          const isPass = getPassStatus(l) === 'PASS';
-          
-          const statusBadge = isPass 
-            ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                 <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-emerald-500"></span>Pass
-               </span>`
-            : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200">
-                 <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-rose-500"></span>Fail
-               </span>`;
+        // 3. คะแนนตามชุดที่ทำข้อสอบ
+        populateExamSetDropdown();
+        renderByExamSet();
 
-          const switchWarning = Number(l.switch_tab_count) > 0 
-            ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                 <i class="fa-solid fa-triangle-exclamation mr-1 text-amber-500"></i>${l.switch_tab_count} ครั้ง
-               </span>`
-            : `<span class="text-slate-400">0</span>`;
+        // 4. รายงานผลรายบุคคล
+        populateIndividualStudentDropdown();
 
-          const rowBg = index % 2 === 0 ? 'bg-white' : 'bg-slate-50/60';
-
-          return `
-            <tr class="${rowBg} border-b border-slate-100 hover:bg-indigo-50/40 transition-colors">
-              <td class="p-3 text-slate-500 whitespace-nowrap">${l.submitted_at}</td>
-              <td class="p-3 font-semibold text-slate-800">${l.fullname}</td>
-              <td class="p-3 font-medium text-slate-700">${l.score}</td>
-              <td class="p-3 font-bold text-indigo-600">${l.percentage}%</td>
-              <td class="p-3">${statusBadge}</td>
-              <td class="p-3 text-center">${switchWarning}</td>
-              <td class="p-3">
-                <button onclick="viewStudentDetail('${l.user_id}', '${l.fullname}')" 
-                        class="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg transition">
-                  <i class="fa-solid fa-chart-pie"></i> ดูวิเคราะห์จุดอ่อน
-                </button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-
-        // -----------------------------------------------------------------------------
-        // Render ตารางผู้ใช้งาน พร้อมปุ่มเปลี่ยนสถานะ (Approved ↔ Pending)
-        // -----------------------------------------------------------------------------
-        const userTable = document.getElementById('adminUserTable');
-        userTable.innerHTML = res.users.map(u => {
-          const isApproved = String(u.status).trim() === 'Approved';
-          const isAdmin = String(u.role).trim() === 'Admin';
-          
-          const statusBadge = isApproved
-            ? `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">Approved</span>`
-            : `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800">Pending</span>`;
-
-          // ปุ่มสำหรับสลับสถานะ (ถ้าเป็น Admin ไม่อนุญาตให้เปลี่ยนสิทธิ์ตัวเอง)
-          let actionBtn = '-';
-          if (!isAdmin) {
-            if (isApproved) {
-              actionBtn = `<button onclick="approveUser('${u.user_id}', 'Pending')" class="bg-amber-500 text-white text-xs px-2.5 py-1 rounded hover:bg-amber-600 transition">ยกเลิกอนุมัติ</button>`;
-            } else {
-              actionBtn = `<button onclick="approveUser('${u.user_id}', 'Approved')" class="bg-indigo-600 text-white text-xs px-2.5 py-1 rounded hover:bg-indigo-700 transition">อนุมัติ</button>`;
-            }
-          }
-
-          return `
-            <tr class="border-b hover:bg-slate-50">
-              <td class="p-3 font-medium text-slate-700">${u.user_id}</td>
-              <td class="p-3">${u.fullname}</td>
-              <td class="p-3 text-slate-600">${u.email}</td>
-              <td class="p-3">${u.role}</td>
-              <td class="p-3">${statusBadge}</td>
-              <td class="p-3">${actionBtn}</td>
-            </tr>
-          `;
-        }).join('');
+        // 5. รายงานทั้งหมด
+        updateOverallStats();
+        renderAllLogsTable();
       }
+    }
+
+    // --- ส่วนที่ 1: จัดชุดข้อสอบ ---
+    function renderCategoryCheckboxes() {
+      const catBox = document.getElementById('adminCategoryCheckboxes');
+      catBox.innerHTML = adminDataCache.categories.map(c => `
+        <label class="flex items-start space-x-2.5 p-2 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50/50 cursor-pointer transition">
+          <input type="checkbox" name="adminCats" value="${c.category_id}" onchange="updateSelectedCatCount()" class="mt-0.5 rounded text-indigo-600">
+          <span class="text-slate-700 leading-snug">${c.category_name}</span>
+        </label>
+      `).join('');
+      updateSelectedCatCount();
+    }
+
+    function updateSelectedCatCount() {
+      const count = document.querySelectorAll('input[name="adminCats"]:checked').length;
+      document.getElementById('selectedCatCountBadge').innerText = `เลือกแล้ว ${count} หัวข้อ`;
+    }
+
+    function toggleAllCategories(checkedState) {
+      document.querySelectorAll('input[name="adminCats"]').forEach(cb => { cb.checked = checkedState; });
+      updateSelectedCatCount();
     }
 
     async function handleSaveConfig(e) {
@@ -732,6 +913,361 @@
         alert('บันทึกและเปิดใช้งานชุดข้อสอบเรียบร้อยแล้ว');
         loadAdminDashboard();
       }
+    }
+
+    // --- ส่วนที่ 2: จัดการผู้ใช้ ---
+    function renderUsersTable() {
+      const keyword = (document.getElementById('searchUserInput')?.value || '').toLowerCase().trim();
+      const statusFilter = document.getElementById('filterUserStatus')?.value || 'ALL';
+
+      const filteredUsers = adminDataCache.users.filter(u => {
+        const matchText =
+          String(u.fullname || '').toLowerCase().includes(keyword) ||
+          String(u.email || '').toLowerCase().includes(keyword) ||
+          String(u.user_id || '').toLowerCase().includes(keyword);
+
+        const isApproved = String(u.status).trim() === 'Approved';
+        const matchStatus =
+          statusFilter === 'ALL' ||
+          (statusFilter === 'Approved' && isApproved) ||
+          (statusFilter === 'Pending' && !isApproved);
+
+        return matchText && matchStatus;
+      });
+
+      const userTable = document.getElementById('adminUserTable');
+      if (filteredUsers.length === 0) {
+        userTable.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">ไม่พบข้อมูลผู้ใช้งาน</td></tr>`;
+        return;
+      }
+
+      userTable.innerHTML = filteredUsers.map(u => {
+        const isApproved = String(u.status).trim() === 'Approved';
+        const isAdmin = String(u.role).trim() === 'Admin';
+        
+        const statusBadge = isApproved
+          ? `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">Approved</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800">Pending</span>`;
+
+        let actionBtn = '-';
+        if (!isAdmin) {
+          if (isApproved) {
+            actionBtn = `<button onclick="approveUser('${u.user_id}', 'Pending')" class="bg-amber-500 text-white text-xs px-2.5 py-1 rounded hover:bg-amber-600 transition">ยกเลิกอนุมัติ</button>`;
+          } else {
+            actionBtn = `<button onclick="approveUser('${u.user_id}', 'Approved')" class="bg-indigo-600 text-white text-xs px-2.5 py-1 rounded hover:bg-indigo-700 transition">อนุมัติ</button>`;
+          }
+        }
+
+        return `
+          <tr class="border-b hover:bg-slate-50">
+            <td class="p-3 font-medium text-slate-700">${u.user_id}</td>
+            <td class="p-3 font-medium">${u.fullname}</td>
+            <td class="p-3 text-slate-600">${u.email}</td>
+            <td class="p-3">${u.role}</td>
+            <td class="p-3">${statusBadge}</td>
+            <td class="p-3">${actionBtn}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function approveUser(userId, status) {
+      const actionText = status === 'Approved' ? 'อนุมัติ' : 'ปรับเป็น Pending';
+      if (confirm(`คุณต้องการ ${actionText} ผู้ใช้งานนี้ใช่หรือไม่?`)) {
+        const res = await apiCall('approveUser', { user_id: userId, status: status });
+        if (res.success) {
+          alert('อัปเดตสถานะสำเร็จ');
+          loadAdminDashboard();
+        } else {
+          alert(res.message || 'เกิดข้อผิดพลาดในการอัปเดตสถานะ');
+        }
+      }
+    }
+
+    // --- ส่วนที่ 3: แสดงคะแนนสอบตามชุดที่ทำข้อสอบ ---
+    function getLogExamSetKey(log) {
+      if (log.exam_title) return String(log.exam_title).trim();
+      if (log.config_id) return String(log.config_id).trim();
+      return 'ชุดข้อสอบทั่วไป';
+    }
+
+    function getLogExamSetLabel(log) {
+      if (log.exam_title && log.config_id) return `${log.exam_title} (${log.config_id})`;
+      if (log.exam_title) return log.exam_title;
+      if (log.config_id) {
+        if (activeConfig && String(activeConfig.config_id) === String(log.config_id)) {
+          return `${activeConfig.exam_title} (${log.config_id})`;
+        }
+        return `ชุดข้อสอบ: ${log.config_id}`;
+      }
+      return 'ชุดข้อสอบทั่วไป (ไม่ระบุรหัส)';
+    }
+
+    function populateExamSetDropdown() {
+      const select = document.getElementById('selectExamSetFilter');
+      const previousVal = select.value;
+
+      const setMap = new Map();
+      adminDataCache.studentLogs.forEach(log => {
+        const key = getLogExamSetKey(log);
+        if (!setMap.has(key)) {
+          setMap.set(key, { label: getLogExamSetLabel(log), count: 0 });
+        }
+        setMap.get(key).count++;
+      });
+
+      let optionsHtml = `<option value="ALL">แสดงทุกชุดข้อสอบรวมกัน (${adminDataCache.studentLogs.length} รายการ)</option>`;
+      setMap.forEach((info, key) => {
+        optionsHtml += `<option value="${key}">${info.label} — [${info.count} ครั้ง]</option>`;
+      });
+
+      select.innerHTML = optionsHtml;
+      if (previousVal && (previousVal === 'ALL' || setMap.has(previousVal))) {
+        select.value = previousVal;
+      } else if (setMap.size > 0) {
+        select.value = Array.from(setMap.keys())[0];
+      }
+    }
+
+    function renderByExamSet() {
+      const selectedKey = document.getElementById('selectExamSetFilter').value;
+      const filteredLogs = selectedKey === 'ALL' || !selectedKey
+        ? adminDataCache.studentLogs
+        : adminDataCache.studentLogs.filter(l => getLogExamSetKey(l) === selectedKey);
+
+      const count = filteredLogs.length;
+      const percentages = filteredLogs.map(l => getPercentage(l.percentage));
+      const avg = count > 0 ? (percentages.reduce((a, b) => a + b, 0) / count).toFixed(1) : '0.0';
+      const max = count > 0 ? `${Math.max(...percentages)}%` : '-';
+      const min = count > 0 ? `${Math.min(...percentages)}%` : '-';
+      const passCount = filteredLogs.filter(l => getPassStatus(l) === 'PASS').length;
+      const passRate = count > 0 ? ((passCount / count) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('setStatCount').innerText = `${count} ครั้ง`;
+      document.getElementById('setStatAvg').innerText = `${avg}%`;
+      document.getElementById('setStatMinMax').innerText = `${max} / ${min}`;
+      document.getElementById('setStatPassRate').innerText = `${passRate}%`;
+
+      const tbody = document.getElementById('adminByExamTable');
+      if (count === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">ยังไม่มีข้อมูลการสอบในชุดข้อสอบนี้</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredLogs.map((l, idx) => {
+        const isPass = getPassStatus(l) === 'PASS';
+        const statusBadge = isPass
+          ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Pass</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Fail</span>`;
+
+        const switchWarning = Number(l.switch_tab_count) > 0
+          ? `<span class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">${l.switch_tab_count} ครั้ง</span>`
+          : `<span class="text-slate-400">0</span>`;
+
+        return `
+          <tr class="border-b hover:bg-indigo-50/30">
+            <td class="p-3 text-slate-500">${idx + 1}</td>
+            <td class="p-3 text-slate-500 whitespace-nowrap">${l.submitted_at}</td>
+            <td class="p-3 font-semibold text-slate-800">${l.fullname}</td>
+            <td class="p-3 font-medium">${l.score}</td>
+            <td class="p-3 font-bold text-indigo-600">${l.percentage}%</td>
+            <td class="p-3">${statusBadge}</td>
+            <td class="p-3 text-center">${switchWarning}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- ส่วนที่ 4: รายงานผลรายบุคคล ---
+    function populateIndividualStudentDropdown() {
+      const select = document.getElementById('selectIndividualStudent');
+      const previousVal = select.value;
+
+      const students = adminDataCache.users.filter(u => String(u.role).trim() !== 'Admin');
+      let optionsHtml = `<option value="">-- เลือกนักศึกษา (${students.length} คน) --</option>`;
+      students.forEach(s => {
+        const examCount = adminDataCache.studentLogs.filter(l => String(l.user_id) === String(s.user_id)).length;
+        optionsHtml += `<option value="${s.user_id}">${s.fullname} (${s.user_id}) — สอบแล้ว ${examCount} ครั้ง</option>`;
+      });
+
+      select.innerHTML = optionsHtml;
+      if (previousVal) {
+        select.value = previousVal;
+        renderIndividualReport();
+      }
+    }
+
+    async function renderIndividualReport() {
+      const userId = document.getElementById('selectIndividualStudent').value;
+      const emptyBox = document.getElementById('individualEmptyState');
+      const contentBox = document.getElementById('individualContent');
+
+      if (!userId) {
+        emptyBox.classList.remove('hidden');
+        contentBox.classList.add('hidden');
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      contentBox.classList.remove('hidden');
+
+      const userObj = adminDataCache.users.find(u => String(u.user_id) === String(userId)) || {};
+      const userLogs = adminDataCache.studentLogs.filter(l => String(l.user_id) === String(userId));
+
+      document.getElementById('indStudentName').innerText = userObj.fullname || userId;
+      document.getElementById('indStudentEmail').innerText = userObj.email || '-';
+      document.getElementById('indExamCount').innerText = `${userLogs.length} ครั้ง`;
+
+      const avg = userLogs.length > 0
+        ? (userLogs.reduce((acc, l) => acc + getPercentage(l.percentage), 0) / userLogs.length).toFixed(1)
+        : '0.0';
+      document.getElementById('indAvgScore').innerText = `${avg}%`;
+
+      const tbody = document.getElementById('indHistoryTable');
+      if (userLogs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">นักศึกษายังไม่เคยเข้าทำแบบทดสอบ</td></tr>`;
+      } else {
+        tbody.innerHTML = userLogs.map(l => {
+          const isPass = getPassStatus(l) === 'PASS';
+          const badge = isPass
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Pass</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800">Fail</span>`;
+          return `
+            <tr class="border-b">
+              <td class="p-2.5 text-slate-500 whitespace-nowrap">${l.submitted_at}</td>
+              <td class="p-2.5 text-slate-700">${getLogExamSetLabel(l)}</td>
+              <td class="p-2.5 font-medium">${l.score}</td>
+              <td class="p-2.5 font-bold text-indigo-600">${l.percentage}%</td>
+              <td class="p-2.5">${badge}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const res = await apiCall('getStudentDetailLog', { user_id: userId });
+      if (res.success && res.catStats) {
+        const ctx = document.getElementById('indCatChart').getContext('2d');
+        if (indCatChartInstance) indCatChartInstance.destroy();
+
+        const catLabels = [];
+        const catPercentages = [];
+        Object.values(res.catStats).forEach(c => {
+          catLabels.push(c.name.length > 22 ? c.name.substring(0, 22) + '...' : c.name);
+          catPercentages.push(c.total > 0 ? ((c.correct / c.total) * 100).toFixed(1) : 0);
+        });
+
+        indCatChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: catLabels,
+            datasets: [{
+              label: 'ความถูกต้อง (%)',
+              data: catPercentages,
+              backgroundColor: catPercentages.map(v => Number(v) >= PASS_PERCENTAGE ? '#10b981' : '#f43f5e')
+            }]
+          },
+          options: {
+            scales: { y: { min: 0, max: 100 } },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    }
+
+    // --- ส่วนที่ 5: รายงานทั้งหมด ---
+    function updateOverallStats() {
+      const logs = adminDataCache.studentLogs;
+      document.getElementById('statTotalStudents').innerText = `${adminDataCache.summary.totalStudents || 0} คน`;
+      document.getElementById('statTotalExams').innerText = `${adminDataCache.summary.totalExamsTaken || logs.length} ครั้ง`;
+      document.getElementById('statAvgScore').innerText = `${adminDataCache.summary.avgScore || 0}%`;
+
+      const passCount = logs.filter(l => getPassStatus(l) === 'PASS').length;
+      const clientPassRate = logs.length > 0 ? ((passCount / logs.length) * 100).toFixed(1) : '0.0';
+      document.getElementById('statPassRate').innerText = `${clientPassRate}%`;
+    }
+
+    function renderAllLogsTable() {
+      const keyword = (document.getElementById('searchAllLogsInput')?.value || '').toLowerCase().trim();
+      const statusFilter = document.getElementById('filterAllPassStatus')?.value || 'ALL';
+
+      const filteredLogs = adminDataCache.studentLogs.filter(l => {
+        const matchName = String(l.fullname || '').toLowerCase().includes(keyword);
+        const status = getPassStatus(l);
+        const matchStatus = statusFilter === 'ALL' || status === statusFilter;
+        return matchName && matchStatus;
+      });
+
+      const logTable = document.getElementById('adminLogsTable');
+      if (filteredLogs.length === 0) {
+        logTable.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400">ไม่พบข้อมูลผลการสอบ</td></tr>`;
+        return;
+      }
+
+      logTable.innerHTML = filteredLogs.map((l, index) => {
+        const isPass = getPassStatus(l) === 'PASS';
+        const statusBadge = isPass 
+          ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+               <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-emerald-500"></span>Pass
+             </span>`
+          : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200">
+               <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-rose-500"></span>Fail
+             </span>`;
+
+        const switchWarning = Number(l.switch_tab_count) > 0 
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+               <i class="fa-solid fa-triangle-exclamation mr-1 text-amber-500"></i>${l.switch_tab_count} ครั้ง
+             </span>`
+          : `<span class="text-slate-400">0</span>`;
+
+        const rowBg = index % 2 === 0 ? 'bg-white' : 'bg-slate-50/60';
+
+        return `
+          <tr class="${rowBg} border-b border-slate-100 hover:bg-indigo-50/40 transition-colors">
+            <td class="p-3 text-slate-500 whitespace-nowrap">${l.submitted_at}</td>
+            <td class="p-3 font-semibold text-slate-800">${l.fullname}</td>
+            <td class="p-3 text-xs text-slate-600">${getLogExamSetLabel(l)}</td>
+            <td class="p-3 font-medium text-slate-700">${l.score}</td>
+            <td class="p-3 font-bold text-indigo-600">${l.percentage}%</td>
+            <td class="p-3">${statusBadge}</td>
+            <td class="p-3 text-center">${switchWarning}</td>
+            <td class="p-3">
+              <button onclick="viewStudentDetail('${l.user_id}', '${l.fullname}')" 
+                      class="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg transition">
+                <i class="fa-solid fa-chart-pie"></i> ดูวิเคราะห์จุดอ่อน
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportAllLogsCSV() {
+      const logs = adminDataCache.studentLogs;
+      if (!logs || logs.length === 0) {
+        alert('ไม่มีข้อมูลสำหรับส่งออก');
+        return;
+      }
+
+      const headers = ['วันที่/เวลา', 'User ID', 'ชื่อ-นามสกุล', 'ชุดข้อสอบ', 'คะแนน', 'คิดเป็น (%)', 'ผลการสอบ', 'สลับหน้าจอ (ครั้ง)'];
+      const rows = logs.map(l => [
+        `"${l.submitted_at || ''}"`,
+        `"${l.user_id || ''}"`,
+        `"${l.fullname || ''}"`,
+        `"${getLogExamSetLabel(l)}"`,
+        `"${l.score || ''}"`,
+        `"${getPercentage(l.percentage)}"`,
+        `"${getPassStatus(l)}"`,
+        `"${l.switch_tab_count || 0}"`
+      ]);
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `PE_EXAM_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
     }
 
     async function viewStudentDetail(userId, fullname) {
@@ -763,19 +1299,6 @@
 
     function closeModal() {
       document.getElementById('studentDetailModal').classList.add('hidden');
-    }
-
-    async function approveUser(userId, status) {
-      const actionText = status === 'Approved' ? 'อนุมัติ' : 'ปรับเป็น Pending';
-      if (confirm(`คุณต้องการ ${actionText} ผู้ใช้งานนี้ใช่หรือไม่?`)) {
-        const res = await apiCall('approveUser', { user_id: userId, status: status });
-        if (res.success) {
-          alert('อัปเดตสถานะสำเร็จ');
-          loadAdminDashboard();
-        } else {
-          alert(res.message || 'เกิดข้อผิดพลาดในการอัปเดตสถานะ');
-        }
-      }
     }
   </script>
 </body>
